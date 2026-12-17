@@ -77,11 +77,11 @@ export default function CekStatus() {
       <KepalaSitus />
       <div style={{ height: '24px' }} />
 
-      <div style={{
+      <div className="wadah-form" style={{
         maxWidth: '700px', margin: '0 auto', padding: '0 24px 60px',
       }}>
         {/* Header card */}
-        <div style={{
+        <div className="kartu-form" style={{
           background: 'white',
           borderRadius: '6px',
           boxShadow: '0 1px 2px rgba(16,24,40,0.06)',
@@ -177,7 +177,7 @@ export default function CekStatus() {
               overflow: 'hidden',
             }}>
               {/* Status Header */}
-              <div style={{
+              <div className="kartu-form" style={{
                 padding: '24px 32px',
                 background: statusInfo.bg,
                 borderBottom: `1px solid ${statusInfo.border}`,
@@ -185,7 +185,7 @@ export default function CekStatus() {
               }}>
                 <div>
                   <div style={{ fontSize: '0.8rem', color: '#5b6673', marginBottom: '4px', fontWeight: '500' }}>Kode Laporan</div>
-                  <div style={{ fontSize: '1.4rem', fontWeight: '700', color: '#1f2933', letterSpacing: '0' }}>{result.kode_laporan}</div>
+                  <div className="kode-laporan" style={{ fontSize: '1.4rem', fontWeight: '700', color: '#1f2933', letterSpacing: '0' }}>{result.kode_laporan}</div>
                 </div>
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: '8px',
@@ -199,8 +199,8 @@ export default function CekStatus() {
               </div>
 
               {/* Detail Body */}
-              <div style={{ padding: '28px 32px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+              <div className="kartu-form" style={{ padding: '28px 32px' }}>
+                <div className="grid-dua" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                     <div style={{
                       width: '36px', height: '36px', borderRadius: '6px',

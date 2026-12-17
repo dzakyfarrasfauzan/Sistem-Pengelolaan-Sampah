@@ -20,9 +20,9 @@ export function KotakAkun({ judul, keterangan, children, lebar = 420 }) {
   return (
     <div style={{ minHeight: '100vh', background: '#f3f4f6', display: 'flex', flexDirection: 'column' }}>
       <KepalaSitus />
-      <main style={{ flex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '40px 16px' }}>
+      <main className="wadah-akun" style={{ flex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '40px 16px' }}>
         <div style={{ width: '100%', maxWidth: `${lebar + 380}px`, display: 'flex', flexWrap: 'wrap', background: 'white', border: '1px solid #e1e5e9', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 6px 18px rgba(16,24,40,0.06)' }}>
-          <div style={{ flex: '1 1 300px', background: '#14472e', color: '#dcebe2', padding: '30px 28px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div className="panel-manfaat" style={{ flex: '1 1 300px', background: '#14472e', color: '#dcebe2', padding: '30px 28px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <Lambang ukuran={44} latar="#ffffff" warna="#17533a" />
             <div>
               <div style={{ color: 'white', fontSize: '1.2rem', fontWeight: 700, lineHeight: 1.3 }}>Layanan Laporan Sampah</div>
@@ -35,7 +35,7 @@ export function KotakAkun({ judul, keterangan, children, lebar = 420 }) {
             </ul>
             <div style={{ marginTop: 'auto', opacity: 0.9 }}><IlustrasiTruk /></div>
           </div>
-          <div style={{ flex: `1 1 ${lebar - 60}px`, padding: '28px 30px' }}>
+          <div className="kartu-form" style={{ flex: `1 1 ${lebar - 60}px`, padding: '28px 30px' }}>
             <h1 style={{ fontSize: '1.35rem' }}>{judul}</h1>
             {keterangan && <p style={{ color: '#5b6673', fontSize: '0.88rem', margin: '4px 0 18px' }}>{keterangan}</p>}
             {children}

@@ -399,8 +399,8 @@ export default function Laporan() {
       <KepalaSitus />
       <div style={{ height: '24px' }} />
 
-      <div style={{ maxWidth: '660px', margin: '0 auto', padding: '0 24px 60px' }}>
-        <div style={{
+      <div className="wadah-form" style={{ maxWidth: '660px', margin: '0 auto', padding: '0 24px 60px' }}>
+        <div className="kartu-form" style={{
           background: 'white', padding: '28px 32px', borderRadius: '6px',
           boxShadow: '0 1px 2px rgba(16,24,40,0.06)',
           border: '1px solid #d8dde3',
@@ -460,7 +460,7 @@ export default function Laporan() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', fontSize: '0.98rem', fontWeight: '600', color: '#1f2933', borderBottom: '1px solid #eceff2', paddingBottom: '8px' }}>
                 <Camera size={16} color="#1f6b47" /> Foto Bukti <span style={{ color: '#dc2626' }}>*</span>
               </div>
-              <div style={{ background: '#fafbfb', border: '1px dashed #b9c2cb', borderRadius: '6px', padding: '32px', textAlign: 'center' }}>
+              <div className="kotak-foto" style={{ background: '#fafbfb', border: '1px dashed #b9c2cb', borderRadius: '6px', padding: '32px', textAlign: 'center' }}>
                 {fotoPreview ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
                     <img src={fotoPreview} alt="Preview" style={{ maxWidth: '100%', maxHeight: '260px', borderRadius: '6px', boxShadow: '0 1px 2px rgba(16,24,40,0.06)', display: 'block' }} />

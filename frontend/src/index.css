@@ -263,3 +263,16 @@ table th {
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #c4cad1; border-radius: 4px; }
+
+/* Tampilan HP (lebar layar <= 600px) */
+@media (max-width: 600px) {
+  .wadah-form { padding: 0 12px 40px !important; }
+  .kartu-form { padding: 20px 16px !important; }
+  .kotak-foto { padding: 20px 14px !important; }
+  .grid-dua { grid-template-columns: 1fr !important; gap: 16px !important; }
+  .kode-laporan { font-size: 1.15rem !important; word-break: break-all; }
+  .wadah-akun { padding: 16px 10px !important; }
+  .panel-manfaat { display: none !important; }
+  .wadah-akun .kartu-form { flex: 1 1 100% !important; min-width: 0; }
+  .panel-isi table { font-size: 0.86rem; }
+}

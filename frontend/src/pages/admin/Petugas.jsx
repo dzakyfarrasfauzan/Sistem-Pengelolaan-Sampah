@@ -111,7 +111,7 @@ export default function Petugas() {
         <KotakCari nilai={cari} onUbah={setCari} petunjuk="Cari nama atau username..." />
       </div>
 
-      <div style={{ background: 'white', border: '1px solid #e1e5e9', borderRadius: '10px', boxShadow: '0 1px 2px rgba(16,24,40,0.06)', overflow: 'hidden' }}>
+      <div style={{ background: 'white', border: '1px solid #e1e5e9', borderRadius: '10px', boxShadow: '0 1px 2px rgba(16,24,40,0.06)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>
             <tr style={{ background: '#f7f8f9', color: '#4b5563', fontSize: '0.9rem' }}>
