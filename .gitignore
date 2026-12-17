@@ -1,14 +1,11 @@
 # Dependencies
 node_modules/
 
-# Database lokal (berisi data pengguna & laporan) - dibuat otomatis dari schema.sql
-database/*.sqlite
+# Database: database/database.sqlite ikut diunggah (berisi data uji coba).
+# File sementara SQLite dan folder cadangan tidak diunggah.
 database/*.sqlite-shm
 database/*.sqlite-wal
-
-# Foto laporan masyarakat
-public/uploads/*
-!public/uploads/.gitkeep
+database/backup-*/
 
 # Environment
 .env

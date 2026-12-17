@@ -1,30 +1,33 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import { Camera, MapPin, Send, CheckCircle2, Loader2, User, FileText, Navigation, RefreshCw, AlertCircle, Landmark } from 'lucide-react';
-import { API_URL } from '../config';
+import { API_URL, MAPBOX_TOKEN } from '../config';
 import KepalaSitus from '../components/KepalaSitus';
 
-// Fix leaflet default icon
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-});
+// Token akses Mapbox untuk memuat peta
+mapboxgl.accessToken = MAPBOX_TOKEN;
 
-// Custom draggable red marker icon
-const redIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
+// Menyusun alamat lengkap dari rincian Nominatim (jalan, desa/kelurahan, kecamatan, kabupaten/kota, provinsi)
+function susunAlamat(data) {
+  const a = (data && data.address) || {};
+  const awalan = (nama, kata) => (!nama ? '' : new RegExp(`^${kata}\\b`, 'i').test(nama) ? nama : `${kata} ${nama}`);
+  const jalan = a.road || a.pedestrian || a.footway || a.path || '';
+  const desa = a.village || a.hamlet || a.neighbourhood || a.quarter || a.suburb || '';
+  const kecRaw = a.city_district || a.municipality || a.district || (a.suburb && a.suburb !== desa ? a.suburb : '');
+  const kabupaten = a.county ? awalan(a.county, 'Kabupaten') : a.city ? awalan(a.city, 'Kota') : a.regency || '';
+  const provinsi = a.state || '';
+  const bagian = [
+    jalan && a.house_number ? `${jalan} No. ${a.house_number}` : jalan,
+    desa,
+    kecRaw ? awalan(kecRaw, 'Kecamatan') : '',
+    kabupaten,
+    provinsi,
+  ].filter(Boolean);
+  return bagian.length >= 2 ? bagian.join(', ') : (data && data.display_name) || '';
+}
 
 // Reverse geocoding via Nominatim (OpenStreetMap) — gratis, tanpa API key
 async function reverseGeocode(lat, lng) {
@@ -34,58 +37,66 @@ async function reverseGeocode(lat, lng) {
       { headers: { 'User-Agent': 'SistemPengelolaanSampah/1.0' } }
     );
     const data = await res.json();
-    return data.display_name || '';
+    return susunAlamat(data);
   } catch {
     return '';
   }
 }
 
-// Komponen untuk menangkap klik di peta
-function MapClickHandler({ onMapClick }) {
-  useMapEvents({
-    click(e) {
-      onMapClick(e.latlng.lat, e.latlng.lng);
-    },
-  });
-  return null;
-}
+// Peta Mapbox: klik peta atau geser penanda untuk memilih titik lokasi
+function PetaMapbox({ pusat, zoom, lat, lng, onChange }) {
+  const wadahRef = useRef(null);
+  const petaRef = useRef(null);
+  const penandaRef = useRef(null);
+  const onChangeRef = useRef(onChange);
 
-// Komponen marker yang bisa di-drag
-function DraggableMarker({ position, onDragEnd }) {
-  const markerRef = useRef(null);
-
-  const eventHandlers = {
-    dragend() {
-      const marker = markerRef.current;
-      if (marker) {
-        const { lat, lng } = marker.getLatLng();
-        onDragEnd(lat, lng);
-      }
-    },
-  };
-
-  return (
-    <Marker
-      draggable
-      eventHandlers={eventHandlers}
-      position={position}
-      ref={markerRef}
-      icon={redIcon}
-    />
-  );
-}
-
-// Komponen untuk recenter peta
-function MapRecenter({ center }) {
-  const map = useMapEvents({});
   useEffect(() => {
-    if (center) {
-      map.flyTo(center, map.getZoom() < 15 ? 16 : map.getZoom(), { animate: true, duration: 1 });
-    }
-  }, [center, map]);
-  return null;
-}
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
+  // Membuat peta satu kali saat komponen dipasang
+  useEffect(() => {
+    const peta = new mapboxgl.Map({
+      container: wadahRef.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [pusat[1], pusat[0]], // Mapbox memakai urutan [longitude, latitude]
+      zoom,
+      attributionControl: false,
+    });
+    peta.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-left');
+    // Atribusi wajib Mapbox ditampilkan ringkas (ikon "i" yang dapat diklik)
+    peta.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
+    peta.on('click', (e) => onChangeRef.current(e.lngLat.lat, e.lngLat.lng));
+    petaRef.current = peta;
+    return () => {
+      peta.remove();
+      petaRef.current = null;
+      penandaRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Memasang atau memindahkan penanda merah saat titik lokasi berubah
+  useEffect(() => {
+    const peta = petaRef.current;
+    if (!peta || lat == null || lng == null) return;
+    if (!penandaRef.current) {
+      const penanda = new mapboxgl.Marker({ color: '#dc2626', draggable: true })
+        .setLngLat([lng, lat])
+        .addTo(peta);
+      penanda.on('dragend', () => {
+        const posisi = penanda.getLngLat();
+        onChangeRef.current(posisi.lat, posisi.lng);
+      });
+      penandaRef.current = penanda;
+    } else {
+      penandaRef.current.setLngLat([lng, lat]);
+    }
+    peta.flyTo({ center: [lng, lat], zoom: peta.getZoom() < 15 ? 16 : peta.getZoom(), duration: 1000 });
+  }, [lat, lng]);
+
+  return <div ref={wadahRef} style={{ height: '300px', width: '100%' }} />;
+}
 
 export default function Laporan() {
   const [akun, setAkun] = useState(undefined); // akun masyarakat yang sedang masuk
@@ -573,7 +584,7 @@ export default function Laporan() {
                 )}
               </div>
 
-              {/* === PETA INTERAKTIF LEAFLET === */}
+              {/* === PETA INTERAKTIF MAPBOX === */}
               <div style={{ marginTop: '16px' }}>
                 <div style={{
                   borderRadius: '6px', overflow: 'hidden',
@@ -591,28 +602,14 @@ export default function Laporan() {
                       ? 'Geser atau klik pada peta untuk menyesuaikan titik lokasi'
                       : 'Klik pada peta untuk menentukan lokasi, atau gunakan tombol Deteksi GPS'}
                   </div>
-                  <MapContainer
+                  <PetaMapbox
                     key={`map-${mapReady}`}
-                    center={mapCenter}
+                    pusat={mapCenter}
                     zoom={formData.latitude ? 16 : 13}
-                    style={{ height: '300px', width: '100%' }}
-                    scrollWheelZoom={true}
-                  >
-                    <TileLayer
-                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    />
-                    <MapClickHandler onMapClick={handleMapPositionChange} />
-                    {formData.latitude && formData.longitude && (
-                      <>
-                        <DraggableMarker
-                          position={[Number(formData.latitude), Number(formData.longitude)]}
-                          onDragEnd={handleMapPositionChange}
-                        />
-                        <MapRecenter center={[Number(formData.latitude), Number(formData.longitude)]} />
-                      </>
-                    )}
-                  </MapContainer>
+                    lat={formData.latitude ? Number(formData.latitude) : null}
+                    lng={formData.longitude ? Number(formData.longitude) : null}
+                    onChange={handleMapPositionChange}
+                  />
                   {/* Info bawah peta */}
                   <div style={{
                     padding: '10px 16px', background: '#f7f8f9', borderTop: '1px solid #d8dde3',
@@ -697,7 +694,7 @@ export default function Laporan() {
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .leaflet-container { font-family: inherit; }
+        .mapboxgl-map { font-family: inherit; }
       `}</style>
     </div>
   );
