@@ -1,0 +1,55 @@
+# Taruh file ini di repo sebagai: .github/workflows/deploy.yml
+# Setiap push ke main: cek build (CI) -> kalau lolos, picu deploy di VPS Oracle.
+# Secret yang dibutuhkan di repo (Settings > Secrets and variables > Actions):
+#   VPS_SSH_KEY = private key khusus deploy (pasangannya didaftarkan di VPS
+#                 dengan forced-command, jadi key ini hanya bisa menjalankan deploy)
+name: Deploy ke spsukabumi.my.id
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Cek build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - name: Pasang library backend + cek sintaks
+        run: |
+          npm ci --omit=dev --no-audit --no-fund
+          node --check server.js
+          find routes models utils middleware database -name '*.js' -exec node --check {} \;
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+  deploy:
+    name: Deploy ke VPS
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Picu deploy.sh di VPS lewat SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo '129.221.167.78 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG3Uh6WoS2yAc7sFWETWsFIQZwbKDbDdsKirdRTH2QEM' > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 \
+            ubuntu@129.221.167.78 deploy
