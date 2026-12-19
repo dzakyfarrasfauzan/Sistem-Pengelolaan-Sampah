@@ -619,27 +619,6 @@ export default function Laporan() {
                   </div>
                 </div>
               </div>
-
-              {/* Tombol Google Maps */}
-              {formData.latitude && formData.longitude && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${formData.latitude},${formData.longitude}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    marginTop: '12px',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                    padding: '11px 16px', borderRadius: '6px', textDecoration: 'none',
-                    background: '#2b5c8a',
-                    color: 'white', fontWeight: '700', fontSize: '0.85rem',
-                    boxShadow: '0 1px 2px rgba(16,24,40,0.06)',
-                    transition: 'all 0.2s',
-                  }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                  Verifikasi Lokasi di Google Maps
-                </a>
-              )}
             </div>
 
             <div style={{ borderTop: '1px solid #f3f4f6' }} />
